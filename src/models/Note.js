@@ -10,6 +10,11 @@ const noteSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
   },
   {
     timestamps: true, // adds createdAt and updatedAt automatically

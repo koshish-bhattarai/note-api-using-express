@@ -1,4 +1,5 @@
 import express from "express";
+import protect from "../middleware/protect.js";
 const router = express.Router();
 import {
   getAllNotes,
@@ -7,6 +8,8 @@ import {
   updateNote,
   deleteNote,
 } from "../controllers/notes.controller.js";
+
+router.use(protect); //this middleware applies to all routes below
 
 // GET /notes — list all
 router.get("/", getAllNotes);

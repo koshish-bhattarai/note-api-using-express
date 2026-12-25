@@ -3,7 +3,9 @@ import Note from "../models/Note.js";
 // GET /notes
 async function getAllNotes(req, res, next) {
   try {
-    const notes = await Note.find().sort({ createdAt: -1 });
+    const notes = await Note.find({ user: req.user.userId }).sort({
+      createdAt: -1,
+    });
     res.json(notes);
   } catch (err) {
     next(err); // hand off to the error handler
@@ -13,7 +15,10 @@ async function getAllNotes(req, res, next) {
 // GET /notes/:id
 async function getNoteById(req, res, next) {
   try {
-    const note = await Note.findById(req.params.id);
+    const note = await Note.findOne({
+      _id: req.params.id,
+      user: req.user.userId,
+    });
     if (!note) {
       return res.status(404).json({ error: "Note not found" });
     }
@@ -27,7 +32,7 @@ async function getNoteById(req, res, next) {
 async function createNote(req, res, next) {
   try {
     const { title, body } = req.body;
-    const note = await Note.create({ title, body });
+    const note = await Note.create({ title, body, user: req.user.userId });
     res.status(201).json(note);
   } catch (err) {
     next(err);
@@ -37,10 +42,14 @@ async function createNote(req, res, next) {
 // PUT /notes/:id
 async function updateNote(req, res, next) {
   try {
-    const note = await Note.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const note = await Note.findOneAndUpdate(
+      { _id: req.params.id, user: req.user.userId },
+      req.body,
+      {
+        new: true,
+        runValidators: true,
+      },
+    );
     if (!note) {
       return res.status(404).json({ error: "Note not found" });
     }
@@ -53,7 +62,10 @@ async function updateNote(req, res, next) {
 // DELETE /notes/:id
 async function deleteNote(req, res, next) {
   try {
-    const note = await Note.findByIdAndDelete(req.params.id);
+    const note = await Note.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user.userId,
+    });
     if (!note) {
       return res.status(404).json({ error: "Note not found" });
     }

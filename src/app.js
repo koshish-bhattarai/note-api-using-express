@@ -1,5 +1,6 @@
 import express from "express";
 import notesRoutes from "./routes/notes.routes.js";
+import authRoutes from "./routes/auth.routes.js";
 import logger from "./middleware/logger.js";
 import errorHandler from "./middleware/errorHandler.js";
 
@@ -12,6 +13,7 @@ app.get("/", (req, res) => {
   res.json({ message: "ok" });
 });
 
+app.use("/auth", authRoutes);
 app.use("/notes", notesRoutes);
 
 // 404 for unmatched routes
