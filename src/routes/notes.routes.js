@@ -1,6 +1,7 @@
 import express from "express";
 import protect from "../middleware/protect.js";
-const router = express.Router();
+import validate from "../middleware/validate.js";
+import { createNoteSchema, updateNoteSchema } from "../schemas/note.schema.js";
 import {
   getAllNotes,
   getNoteById,
@@ -8,6 +9,8 @@ import {
   updateNote,
   deleteNote,
 } from "../controllers/notes.controller.js";
+
+const router = express.Router();
 
 router.use(protect); //this middleware applies to all routes below
 
@@ -18,10 +21,10 @@ router.get("/", getAllNotes);
 router.get("/:id", getNoteById);
 
 // POST /notes — create
-router.post("/", createNote);
+router.post("/", validate(createNoteSchema), createNote);
 
 // PUT /notes/:id — update
-router.put("/:id", updateNote);
+router.put("/:id", validate(updateNoteSchema), updateNote);
 
 // DELETE /notes/:id — delete
 router.delete("/:id", deleteNote);

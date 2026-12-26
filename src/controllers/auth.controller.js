@@ -4,13 +4,9 @@ import User from "../models/User.js";
 
 async function register(req, res, next) {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body; // already trimmed + lowercased by zod
 
-    if (!email || !password) {
-      return res.status(400).json({ error: "email and password are required" });
-    }
-
-    const existing = await User.findOne({ email: email.toLowerCase() });
+    const existing = await User.findOne({ email });
     if (existing) {
       return res.status(409).json({ error: "Email already registered" });
     }
@@ -28,7 +24,7 @@ async function login(req, res, next) {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email: email?.toLowerCase() });
+    const user = await User.findOne({ email });
     if (!user) {
       return res.status(401).json({ error: "Invalid credentials" });
     }
