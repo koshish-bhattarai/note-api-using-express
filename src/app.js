@@ -9,6 +9,8 @@ import config from "./config/index.js";
 
 const app = express();
 
+app.set("trust proxy", 1);
+
 //Secutiry headers
 app.use(helmet());
 
