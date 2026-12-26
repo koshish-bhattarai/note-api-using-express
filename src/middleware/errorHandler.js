@@ -30,6 +30,10 @@ function errorHandler(err, req, res, next) {
   // Log server errors (not client errors)
   if (status >= 500) {
     console.error(err);
+    // Never leak stack traces to clients in production
+    if (process.env.NODE_ENV === "production") {
+      message = "Internal Server Error";
+    }
   }
 
   res.status(status).json({ error: message });

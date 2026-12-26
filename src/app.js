@@ -3,11 +3,25 @@ import notesRoutes from "./routes/notes.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import logger from "./middleware/logger.js";
 import errorHandler from "./middleware/errorHandler.js";
+import helmet from "helmet";
+import cors from "cors";
+import config from "./config/index.js";
 
 const app = express();
 
-app.use(express.json());
+//Secutiry headers
+app.use(helmet());
+
+//CORS - only allow requests from the client origin
+app.use(cors({ origin: config.clientOrigin, credentials: true }));
+
+app.use(express.json({ limit: "10kb" })); // Limit JSON payload size to 10kb
 app.use(logger);
+
+// Root route for health check
+app.get("/health", (req, res) => {
+  res.json({ status: "ok", env: config.env });
+});
 
 app.get("/", (req, res) => {
   res.json({ message: "ok" });

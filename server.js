@@ -1,14 +1,18 @@
-import dotenv from "dotenv";
-dotenv.config();
+import config from "./src/config/index.js";
 import app from "./src/app.js";
 import connectDB from "./src/config/db.js";
 
-const PORT = process.env.PORT || 3000;
-
 async function start() {
   await connectDB();
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+
+  const server = app.listen(config.port, () => {
+    console.log(`Server running on http://localhost:${config.port}`);
+  });
+
+  // Handle server shutdown gracefully
+  process.on("SIGTERM", () => {
+    console.log("SIGTERM received, closing server...");
+    server.close(() => process.exit(0));
   });
 }
 
